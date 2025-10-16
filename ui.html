@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Vision Helper</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    html, body {
+      width: 100%;
+      height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 12px;
+      background: #ffffff;
+      color: #333;
+      overflow-x: hidden;
+    }
+    
+    .header {
+      background: #f8f9fa;
+      padding: 12px 16px;
+      border-bottom: 1px solid #e1e5e9;
+    }
+    
+    .header h1 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+    
+    .tabs {
+      display: flex;
+      background: #f8f9fa;
+      border-bottom: 1px solid #e1e5e9;
+    }
+    
+    .tab {
+      flex: 1;
+      padding: 14px 18px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: #666;
+      transition: all 0.2s ease;
+    }
+    
+    .tab.active {
+      background: #ffffff;
+      color: #1a1a1a;
+      border-bottom: 2px solid #0d99ff;
+    }
+    
+    .tab:hover:not(.active) {
+      background: #e9ecef;
+    }
+    
+    .tab-content {
+      display: none;
+      padding: 16px;
+      height: calc(100% - 100px);
+      overflow-y: auto; /* Allow scrolling */
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    .section {
+      margin-bottom: 20px;
+    }
+    
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 8px;
+    }
+    
+    .section-description {
+      font-size: 11px;
+      color: #666;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+    
+    .input-group {
+      margin-bottom: 12px;
+    }
+    
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 4px;
+    }
+    
+    input, select {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 12px;
+      background: #ffffff;
+    }
+    
+    input:focus, select:focus {
+      outline: none;
+      border-color: #0d99ff;
+      box-shadow: 0 0 0 2px rgba(13, 153, 255, 0.1);
+    }
+    
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    
+    .checkbox-group input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+    }
+    
+    .checkbox-group label {
+      margin: 0;
+      font-size: 12px;
+    }
+    
+    .button {
+      width: 100%;
+      padding: 10px 16px;
+      background: #0d99ff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      margin-bottom: 8px;
+    }
+    
+    .button:hover {
+      background: #0066cc;
+    }
+    
+    .button.secondary {
+      background: #6c757d;
+    }
+    
+    .button.secondary:hover {
+      background: #545b62;
+    }
+    
+    .button.danger {
+      background: #dc3545;
+    }
+    
+    .button.danger:hover {
+      background: #c82333;
+    }
+    
+    .stats {
+      background: #f8f9fa;
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+    }
+    
+    .stats-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+    
+    .stats-item:last-child {
+      margin-bottom: 0;
+    }
+    
+    .stats-label {
+      color: #666;
+    }
+    
+    .stats-value {
+      font-weight: 500;
+      color: #1a1a1a;
+    }
+    
+    .color-item, .image-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      border: 1px solid #e1e5e9;
+    }
+    
+    .color-preview {
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+      flex-shrink: 0;
+    }
+    
+    .color-picker {
+      width: 48px;
+      height: 32px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      background: none;
+    }
+    
+    .color-picker:hover {
+      transform: scale(1.05);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .image-preview {
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+      flex-shrink: 0;
+      object-fit: cover;
+      background: #f0f0f0;
+    }
+    
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+    
+    .item-name {
+      font-size: 11px;
+      font-weight: 500;
+      color: #1a1a1a;
+      margin-bottom: 2px;
+    }
+    
+    .item-usage {
+      font-size: 10px;
+      color: #666;
+    }
+    
+    .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+    }
+    
+    .file-input {
+      position: absolute;
+      left: -9999px;
+    }
+    
+    .file-input-label {
+      padding: 4px 8px;
+      background: #0d99ff;
+      color: white;
+      border-radius: 4px;
+      font-size: 10px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+    
+    .file-input-label:hover {
+      background: #0066cc;
+    }
+
+    /* Default scrollbar styling (visible) */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c9cdd2;
+      border-radius: 6px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #b3b8bf;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Vision Helper</h1>
+  </div>
+  
+  <div class="tabs">
+    <button class="tab active" data-tab="frames">Create Frames</button>
+    <button class="tab" data-tab="connect">Auto Connect</button>
+    <button class="tab" data-tab="colors">Color Swap</button>
+    <button class="tab" data-tab="images">Image Swap</button>
+    <button class="tab" data-tab="spacing">Spacing & Tidy</button>
+  </div>
+  
+  <!-- Auto Connect Tab -->
+  <div class="tab-content" id="connect-tab">
+    <div class="section">
+      <div class="section-title">Auto Connect Frames</div>
+      <div class="section-description">
+        Automatically connect frames in sequence for rapid prototyping. Perfect for creating smart animate presentations and complex user flows.
+      </div>
+      
+      <div style="background: #f0f7ff; padding: 12px; border-radius: 6px; margin-bottom: 16px; border-left: 3px solid #0d99ff;">
+        <div style="font-size: 11px; color: #0066cc; font-weight: 500; margin-bottom: 4px;">Simple & Easy</div>
+        <div style="font-size: 10px; color: #666; line-height: 1.3;">
+          Connects frames with ON CLICK + SMART ANIMATE for smooth transitions
+        </div>
+      </div>
+      
+      <div class="stats" id="selection-stats">
+        <div class="stats-item">
+          <span class="stats-label">Selected frames:</span>
+          <span class="stats-value" id="frame-count">0</span>
+        </div>
+        <div class="stats-item">
+          <span class="stats-label">Connections to create:</span>
+          <span class="stats-value" id="connection-count">0</span>
+        </div>
+      </div>
+      
+      <div class="checkbox-group">
+        <input type="checkbox" id="reverse-order" />
+        <label for="reverse-order">Reverse connection order</label>
+      </div>
+      
+      <div class="checkbox-group">
+        <input type="checkbox" id="create-loop" />
+        <label for="create-loop">Create loop (connect last to first)</label>
+      </div>
+      
+      <button class="button" id="auto-connect">Connect Selected Frames</button>
+      <button class="button secondary" id="clear-connections">Clear All Connections</button>
+      
+      <!-- Bulk Animation Update Section - Initially Hidden -->
+      <div class="section" id="bulk-update-section" style="display: none; margin-top: 20px; padding-top: 16px; border-top: 1px solid #e1e5e9;">
+        <div class="section-title">🎨 Update Animation Style</div>
+        <div class="section-description">
+          Change the animation for all existing connections at once. Perfect for experimenting with different transitions!
+        </div>
+        
+        <div style="background: #f0f9ff; padding: 12px; border-radius: 6px; margin-bottom: 16px; border-left: 3px solid #0ea5e9;">
+          <div style="font-size: 11px; color: #0369a1; font-weight: 500; margin-bottom: 4px;">Bulk Animation Update</div>
+          <div style="font-size: 10px; color: #666; line-height: 1.3;">
+            Keep your connections, just change how they animate
+          </div>
+        </div>
+        
+        <div class="input-group">
+          <label>New Animation Style</label>
+          <select id="bulk-animation-type">
+            <option value="instant">Instant (No animation)</option>
+            <option value="dissolve">Dissolve (Fade transition)</option>
+            <option value="smart-animate" selected>Smart Animate (Smooth morphing)</option>
+          </select>
+        </div>
+        
+        <button class="button" id="update-animations" style="background: #10b981;">Update All Animations</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Spacing & Tidy Tab -->
+  <div class="tab-content" id="spacing-tab">
+    <div class="section">
+      <div class="section-title">Spacing & Tidy</div>
+      <div class="section-description">
+        Choose a layout mode. For even spacing and tidy alignment pick Spacing; for row-based layouts pick Grid.
+      </div>
+
+      <div class="stats" id="spacing-stats">
+        <div class="stats-item">
+          <span class="stats-label">Selected frames:</span>
+          <span class="stats-value" id="spacing-frame-count">0</span>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="layout-mode">Layout mode</label>
+        <select id="layout-mode">
+          <option value="spacing" selected>Directional</option>
+          <option value="grid">Grid</option>
+        </select>
+      </div>
+
+      <!-- Spacing options -->
+      <div id="spacing-options">
+        <div class="input-group">
+          <label for="spacing-value">Spacing (px)</label>
+          <input id="spacing-value" type="number" value="40" min="0" step="1" />
+        </div>
+
+        <div class="input-group">
+          <label for="spacing-direction">Direction</label>
+          <select id="spacing-direction">
+            <option value="auto" selected>Auto</option>
+            <option value="horizontal">Horizontal</option>
+            <option value="vertical">Vertical</option>
+          </select>
+        </div>
+
+        <button class="button" id="apply-spacing">Apply Directional</button>
+      </div>
+
+      <!-- Grid options -->
+      <div id="grid-options" style="display: none;">
+        <div class="input-group">
+          <label for="grid-columns">Columns (frames per row)</label>
+          <input id="grid-columns" type="number" value="3" min="1" step="1" />
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;" class="input-group">
+          <div>
+            <label for="grid-h">Horizontal spacing (px)</label>
+            <input id="grid-h" type="number" value="40" min="0" step="1" />
+          </div>
+          <div>
+            <label for="grid-v">Vertical spacing (px)</label>
+            <input id="grid-v" type="number" value="40" min="0" step="1" />
+          </div>
+        </div>
+
+        <button class="button" id="apply-grid">Arrange Grid</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auto Create Frames Tab -->
+  <div class="tab-content active" id="frames-tab">
+    <div class="section">
+      <div class="section-title">Auto Create Frames</div>
+      <div class="section-description">
+        Convert any component, group, or element into a frame with one click. Perfect for preparing elements for prototyping.
+      </div>
+      
+      <div class="stats" id="elements-stats">
+        <div class="stats-item">
+          <span class="stats-label">Selected elements:</span>
+          <span class="stats-value" id="element-count">0</span>
+        </div>
+        <div class="stats-item">
+          <span class="stats-label">Convertible to frames:</span>
+          <span class="stats-value" id="convertible-count">0</span>
+        </div>
+      </div>
+      
+      <div class="checkbox-group">
+        <input type="checkbox" id="preserve-constraints" checked />
+        <label for="preserve-constraints">Preserve constraints</label>
+      </div>
+      
+      <div class="checkbox-group">
+        <input type="checkbox" id="preserve-effects" checked />
+        <label for="preserve-effects">Preserve effects</label>
+      </div>
+      
+      <div class="checkbox-group">
+        <input type="checkbox" id="auto-resize" checked />
+        <label for="auto-resize">Auto-resize to fit content</label>
+      </div>
+      
+      <button class="button" id="convert-to-frames">Convert to Frames</button>
+             <button class="button secondary" id="select-all-convertible">Select All Convertible</button>
+     </div>
+   </div>
+   
+   <!-- Color Swap Tab -->
+   <div class="tab-content" id="colors-tab">
+     <div class="section">
+       <div class="section-title">🎨 Color Swap</div>
+       <div class="section-description">
+         Find and replace colors across all selected frames. Perfect for brand updates, design system changes, or theme switching.
+       </div>
+       
+       <div class="stats" id="color-stats">
+         <div class="stats-item">
+           <span class="stats-label">Selected frames:</span>
+           <span class="stats-value" id="color-frame-count">0</span>
+         </div>
+         <div class="stats-item">
+           <span class="stats-label">Unique colors found:</span>
+           <span class="stats-value" id="unique-colors-count">0</span>
+         </div>
+       </div>
+       
+       <button class="button" id="scan-colors">🔍 Scan for Colors</button>
+       
+       <div id="colors-list" style="display: none; margin-top: 16px;">
+         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+           <div class="section-title">Found Colors</div>
+           <button class="button" id="refresh-colors" style="padding: 6px 12px; font-size: 10px; background: #6c757d;">🔄 Refresh</button>
+         </div>
+         <div id="color-items-container">
+           <!-- Color items will be dynamically added here -->
+         </div>
+         <button class="button" id="apply-color-changes" style="background: #10b981; margin-top: 16px;">Apply All Color Changes</button>
+       </div>
+     </div>
+   </div>
+   
+   <!-- Image Swap Tab -->
+   <div class="tab-content" id="images-tab">
+     <div class="section">
+       <div class="section-title">🖼️ Image Swap</div>
+       <div class="section-description">
+         Find and replace images across all selected frames. Update logos, icons, or any images in bulk with a single action.
+       </div>
+       
+       <div class="stats" id="image-stats">
+         <div class="stats-item">
+           <span class="stats-label">Selected frames:</span>
+           <span class="stats-value" id="image-frame-count">0</span>
+         </div>
+         <div class="stats-item">
+           <span class="stats-label">Unique images found:</span>
+           <span class="stats-value" id="unique-images-count">0</span>
+         </div>
+       </div>
+       
+       <button class="button" id="scan-images">🔍 Scan for Images</button>
+       
+       <div id="images-list" style="display: none; margin-top: 16px;">
+         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+           <div class="section-title">Found Images</div>
+           <button class="button" id="refresh-images" style="padding: 6px 12px; font-size: 10px; background: #6c757d;">🔄 Refresh</button>
+         </div>
+         <div id="image-items-container">
+           <!-- Image items will be dynamically added here -->
+         </div>
+         <button class="button" id="apply-image-changes" style="background: #10b981; margin-top: 16px;">Apply All Image Changes</button>
+       </div>
+     </div>
+   </div>
+
+   <script>
+    // Tab switching
+    const tabs = document.querySelectorAll('.tab');
+    const tabContents = document.querySelectorAll('.tab-content');
+    
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const targetTab = tab.dataset.tab;
+        
+        // Update active tab
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        
+        // Update active content
+        tabContents.forEach(content => content.classList.remove('active'));
+        document.getElementById(targetTab + '-tab').classList.add('active');
+        
+        // Request updated stats for the active tab
+        if (targetTab === 'colors') {
+          parent.postMessage({ 
+            pluginMessage: { type: 'update-color-stats' } 
+          }, '*');
+        } else if (targetTab === 'images') {
+          parent.postMessage({ 
+            pluginMessage: { type: 'update-image-stats' } 
+          }, '*');
+        } else if (targetTab === 'spacing') {
+          parent.postMessage({
+            pluginMessage: { type: 'update-spacing-stats' }
+          }, '*');
+        } else {
+          parent.postMessage({ 
+            pluginMessage: { type: 'tab-changed', tab: targetTab } 
+          }, '*');
+        }
+      });
+    });
+    
+    // Auto Connect functionality - SIMPLIFIED
+    document.getElementById('auto-connect').onclick = () => {
+      const reverseOrder = document.getElementById('reverse-order').checked;
+      const createLoop = document.getElementById('create-loop').checked;
+      
+      parent.postMessage({ 
+        pluginMessage: { 
+          type: 'auto-connect-frames',
+          connectionType: 'onclick', // Always use click
+          animationType: 'smart-animate', // Always use smart animate
+          reverseOrder,
+          createLoop
+        } 
+      }, '*');
+    };
+    
+    document.getElementById('clear-connections').onclick = () => {
+      parent.postMessage({ 
+        pluginMessage: { type: 'clear-connections' } 
+      }, '*');
+      // Hide bulk update section when clearing connections
+      document.getElementById('bulk-update-section').style.display = 'none';
+    };
+    
+    // Bulk Animation Update functionality
+    document.getElementById('update-animations').onclick = () => {
+      const newAnimationType = document.getElementById('bulk-animation-type').value;
+      
+      parent.postMessage({ 
+        pluginMessage: { 
+          type: 'bulk-update-animations',
+          animationType: newAnimationType
+        } 
+      }, '*');
+    };
+    
+    // Auto Create Frames functionality
+    document.getElementById('convert-to-frames').onclick = () => {
+      const preserveConstraints = document.getElementById('preserve-constraints').checked;
+      const preserveEffects = document.getElementById('preserve-effects').checked;
+      const autoResize = document.getElementById('auto-resize').checked;
+      
+      parent.postMessage({ 
+        pluginMessage: { 
+          type: 'convert-to-frames',
+          preserveConstraints,
+          preserveEffects,
+          autoResize
+        } 
+      }, '*');
+    };
+    
+    document.getElementById('select-all-convertible').onclick = () => {
+      parent.postMessage({ 
+        pluginMessage: { type: 'select-all-convertible' } 
+      }, '*');
+    };
+    
+    // Color Swap functionality
+    document.getElementById('scan-colors').onclick = () => {
+      parent.postMessage({ 
+        pluginMessage: { type: 'scan-colors' } 
+      }, '*');
+    };
+    
+    document.getElementById('refresh-colors').onclick = () => {
+      parent.postMessage({ 
+        pluginMessage: { type: 'scan-colors' } 
+      }, '*');
+    };
+    
+    document.getElementById('apply-color-changes').onclick = () => {
+      const colorChanges = [];
+      document.querySelectorAll('.color-item').forEach(item => {
+        const originalColor = item.dataset.originalColor;
+        const newColor = item.querySelector('.color-picker').value;
+        if (originalColor !== newColor) {
+          colorChanges.push({
+            from: originalColor,
+            to: newColor
+          });
+        }
+      });
+      
+      if (colorChanges.length > 0) {
+        parent.postMessage({ 
+          pluginMessage: { 
+            type: 'apply-color-changes',
+            changes: colorChanges
+          } 
+        }, '*');
+      } else {
+        alert('No color changes to apply');
+      }
+    };
+    
+    // Image Swap functionality
+    document.getElementById('scan-images').onclick = () => {
+      parent.postMessage({ 
+        pluginMessage: { type: 'scan-images' } 
+      }, '*');
+    };
+    
+    document.getElementById('refresh-images').onclick = () => {
+      parent.postMessage({ 
+        pluginMessage: { type: 'scan-images' } 
+      }, '*');
+    };
+    
+    document.getElementById('apply-image-changes').onclick = async () => {
+      const applyButton = document.getElementById('apply-image-changes');
+      const originalText = applyButton.textContent;
+      
+      // Show loading state
+      applyButton.textContent = '🔄 Processing Images...';
+      applyButton.disabled = true;
+      
+      try {
+        const imageItems = document.querySelectorAll('.image-item');
+        const imageChanges = [];
+        
+        // Find all items with selected files
+        const itemsWithFiles = Array.from(imageItems).filter(item => {
+          const fileInput = item.querySelector('.file-input');
+          return fileInput.files && fileInput.files[0];
+        });
+        
+        if (itemsWithFiles.length === 0) {
+          alert('Please select at least one image to replace');
+          return;
+        }
+        
+        // Process each file
+        for (const item of itemsWithFiles) {
+          const imageHash = item.dataset.imageHash;
+          const fileInput = item.querySelector('.file-input');
+          
+          try {
+            const arrayBuffer = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = (e) => resolve(e.target.result);
+              reader.onerror = reject;
+              reader.readAsArrayBuffer(fileInput.files[0]);
+            });
+            
+            imageChanges.push({
+              hash: imageHash,
+              newImageData: arrayBuffer
+            });
+          } catch (error) {
+            console.error('Error reading file:', error);
+            alert('Error reading one of the selected files');
+            return;
+          }
+        }
+        
+        // Send all changes at once
+        parent.postMessage({ 
+          pluginMessage: { 
+            type: 'apply-image-changes',
+            changes: imageChanges
+          } 
+        }, '*');
+        
+      } finally {
+        // Reset button state after a delay
+        setTimeout(() => {
+          applyButton.textContent = originalText;
+          applyButton.disabled = false;
+        }, 2000);
+      }
+    };
+
+    // Spacing & Tidy functionality
+    document.getElementById('apply-spacing').onclick = () => {
+      const spacingInput = document.getElementById('spacing-value');
+      const directionSelect = document.getElementById('spacing-direction');
+      const spacingValue = parseFloat(spacingInput && spacingInput.value ? spacingInput.value : '0') || 0;
+      const direction = directionSelect && directionSelect.value ? directionSelect.value : 'auto';
+      parent.postMessage({
+        pluginMessage: {
+          type: 'apply-spacing',
+          spacing: spacingValue,
+          direction
+        }
+      }, '*');
+    };
+
+    // Grid arrangement functionality
+    document.getElementById('apply-grid').onclick = () => {
+      const colInput = document.getElementById('grid-columns');
+      const hInput = document.getElementById('grid-h');
+      const vInput = document.getElementById('grid-v');
+      const columns = Math.max(1, parseInt(colInput && colInput.value ? colInput.value : '3', 10));
+      const h = Math.max(0, parseFloat(hInput && hInput.value ? hInput.value : '40'));
+      const v = Math.max(0, parseFloat(vInput && vInput.value ? vInput.value : '40'));
+      parent.postMessage({
+        pluginMessage: {
+          type: 'apply-grid',
+          columns,
+          horizontalSpacing: h,
+          verticalSpacing: v
+        }
+      }, '*');
+    };
+
+    // Toggle spacing vs grid options based on layout mode
+    const layoutMode = document.getElementById('layout-mode');
+    const spacingOptions = document.getElementById('spacing-options');
+    const gridOptions = document.getElementById('grid-options');
+    layoutMode.addEventListener('change', () => {
+      const mode = layoutMode.value;
+      if (mode === 'grid') {
+        spacingOptions.style.display = 'none';
+        gridOptions.style.display = 'block';
+      } else {
+        spacingOptions.style.display = 'block';
+        gridOptions.style.display = 'none';
+      }
+    });
+    
+    // Handle messages from plugin
+    window.addEventListener('message', (event) => {
+      const { type, frameCount, connectionCount, elementCount, convertibleCount } = event.data.pluginMessage || {};
+      
+      if (type === 'update-connect-stats') {
+        document.getElementById('frame-count').textContent = frameCount || '0';
+        document.getElementById('connection-count').textContent = connectionCount || '0';
+      } else if (type === 'update-frames-stats') {
+        document.getElementById('element-count').textContent = elementCount || '0';
+        document.getElementById('convertible-count').textContent = convertibleCount || '0';
+      } else if (type === 'connections-created') {
+        // Show bulk update section after connections are created
+        document.getElementById('bulk-update-section').style.display = 'block';
+      } else if (type === 'connections-cleared') {
+        // Hide bulk update section when connections are cleared
+        document.getElementById('bulk-update-section').style.display = 'none';
+      } else if (type === 'color-scan-results') {
+        displayColorResults(event.data.pluginMessage.colors, event.data.pluginMessage.frameCount);
+      } else if (type === 'image-scan-results') {
+        displayImageResults(event.data.pluginMessage.images, event.data.pluginMessage.frameCount);
+      } else if (type === 'update-color-stats') {
+        document.getElementById('color-frame-count').textContent = event.data.pluginMessage.frameCount || '0';
+      } else if (type === 'update-image-stats') {
+        document.getElementById('image-frame-count').textContent = event.data.pluginMessage.frameCount || '0';
+      } else if (type === 'update-spacing-stats') {
+        document.getElementById('spacing-frame-count').textContent = event.data.pluginMessage.frameCount || '0';
+      }
+    });
+    
+    // Helper function to convert RGB to hex
+    function rgbToHex(r, g, b) {
+      return "#" + ((1 << 24) + (Math.round(r * 255) << 16) + (Math.round(g * 255) << 8) + Math.round(b * 255)).toString(16).slice(1);
+    }
+    
+    // Display color scan results
+    function displayColorResults(colors, frameCount) {
+      const container = document.getElementById('color-items-container');
+      const colorsList = document.getElementById('colors-list');
+      
+      document.getElementById('color-frame-count').textContent = frameCount;
+      document.getElementById('unique-colors-count').textContent = colors.length;
+      
+      container.innerHTML = '';
+      
+      colors.forEach((colorData, index) => {
+        const colorHex = rgbToHex(colorData.color.r, colorData.color.g, colorData.color.b);
+        
+        const colorItem = document.createElement('div');
+        colorItem.className = 'color-item';
+        colorItem.dataset.originalColor = colorHex;
+        
+        colorItem.innerHTML = `
+          <div class="color-preview original" style="background-color: ${colorHex}"></div>
+          <div class="item-info">
+            <div class="item-name">${colorHex.toUpperCase()}</div>
+            <div class="item-usage">Used ${colorData.count} time${colorData.count !== 1 ? 's' : ''}</div>
+          </div>
+          <input type="color" class="color-picker" value="${colorHex}" title="Pick new color">
+        `;
+        
+        // Add change listener to color picker
+        const colorPicker = colorItem.querySelector('.color-picker');
+        
+        colorPicker.addEventListener('input', function() {
+          const newColor = this.value;
+          
+          if (newColor !== colorHex) {
+            colorItem.classList.add('changed');
+            // Update the preview to show it's changed
+            colorItem.style.background = 'linear-gradient(90deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%)';
+            colorItem.style.borderColor = '#10b981';
+          } else {
+            colorItem.classList.remove('changed');
+            colorItem.style.background = '';
+            colorItem.style.borderColor = '';
+          }
+        });
+        
+        container.appendChild(colorItem);
+      });
+      
+      colorsList.style.display = 'block';
+    }
+    
+    // Display image scan results
+    function displayImageResults(images, frameCount) {
+      const container = document.getElementById('image-items-container');
+      const imagesList = document.getElementById('images-list');
+      
+      document.getElementById('image-frame-count').textContent = frameCount;
+      document.getElementById('unique-images-count').textContent = images.length;
+      
+      container.innerHTML = '';
+      
+      images.forEach((imageData, index) => {
+        const imageItem = document.createElement('div');
+        imageItem.className = 'image-item';
+        imageItem.dataset.imageHash = imageData.hash;
+        
+        imageItem.innerHTML = `
+          <div class="image-preview">
+            ${imageData.thumbnail ? 
+              `<img src="data:image/png;base64,${imageData.thumbnail}" 
+                    style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;" 
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    onload="this.nextElementSibling.style.display='none';">` : ''}
+            <div style="display: ${imageData.thumbnail ? 'none' : 'flex'}; align-items: center; justify-content: center; height: 100%; color: #999; font-size: 10px; background: linear-gradient(45deg, #f0f0f0 25%, transparent 25%, transparent 75%, #f0f0f0 75%), linear-gradient(45deg, #f0f0f0 25%, transparent 25%, transparent 75%, #f0f0f0 75%); background-size: 8px 8px; background-position: 0 0, 4px 4px; border-radius: 4px;">
+              🖼️
+            </div>
+          </div>
+          <div class="item-info">
+            <div class="item-name">${imageData.name || 'Unnamed Image'}</div>
+            <div class="item-usage">Used ${imageData.count} time${imageData.count !== 1 ? 's' : ''}</div>
+          </div>
+          <div class="file-input-wrapper">
+            <input type="file" class="file-input" id="file-${index}" accept="image/*">
+            <label for="file-${index}" class="file-input-label">Replace</label>
+          </div>
+        `;
+        
+        container.appendChild(imageItem);
+      });
+      
+      imagesList.style.display = 'block';
+    }
+    
+    // Request initial stats
+    parent.postMessage({ 
+      pluginMessage: { type: 'get-initial-stats' } 
+    }, '*');
+  </script>
+</body>
+</html>
